@@ -1,0 +1,12 @@
+# This repository is public: everything is ignored unless listed here.
+/*
+!/.gitignore
+!/README.md
+!/docs/
+!/server.ps1
+!/run.ps1
+!/setup.ps1
+!/publish.ps1
+!/pages-origin.txt
+!/설치.bat
+!/제거.bat

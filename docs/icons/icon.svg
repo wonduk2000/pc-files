@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1630"/>
+      <stop offset="0.55" stop-color="#11336b"/>
+      <stop offset="1" stop-color="#1673b0"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.47" r="0.42">
+      <stop offset="0" stop-color="#43e3ff" stop-opacity="0.38"/>
+      <stop offset="1" stop-color="#43e3ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d2550"/>
+      <stop offset="1" stop-color="#071531"/>
+    </linearGradient>
+    <linearGradient id="plane" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd76a"/>
+      <stop offset="1" stop-color="#ff9a2e"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="9" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#halo)"/>
+
+  <!-- monitor -->
+  <g filter="url(#shadow)">
+    <rect x="104" y="138" width="304" height="200" rx="24" fill="url(#screen)" stroke="#e9f4ff" stroke-width="16"/>
+    <rect x="238" y="338" width="36" height="38" fill="#e9f4ff"/>
+    <rect x="180" y="372" width="152" height="20" rx="10" fill="#e9f4ff"/>
+  </g>
+
+  <!-- power symbol -->
+  <g filter="url(#glow)" stroke="#5cf0ff" stroke-width="17" stroke-linecap="round" fill="none">
+    <path d="M285.2 197.5 A54 54 0 1 1 226.8 197.5"/>
+    <path d="M256 180 L256 240"/>
+  </g>
+
+  <!-- paper plane: files going out -->
+  <path d="M300 166 C 330 150, 348 128, 358 110" stroke="#ffc65a" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12" fill="none" opacity="0.85"/>
+  <g transform="translate(338 70) rotate(-8)" filter="url(#shadow)">
+    <path d="M0 42 L86 0 L62 80 L40 56 Z" fill="url(#plane)"/>
+    <path d="M40 56 L86 0 L32 50 Z" fill="#e57a12"/>
+    <path d="M40 56 L46 76 L52 62 Z" fill="#c9650a"/>
+  </g>
+</svg>

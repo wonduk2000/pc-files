@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1630">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PC자료">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>회사 PC 자료</title>
+<style>
+  :root { --bg:#f4f6f9; --card:#fff; --line:#e3e7ee; --text:#1b2330; --sub:#6b7686; --pri:#1f5fbf; --head:#0a1630; --warn:#c0392b; --ok:#1e8e5a; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background:var(--bg); color:var(--text); font-size:16px; }
+  button { font:inherit; border:0; border-radius:10px; padding:12px 14px; background:var(--pri); color:#fff; cursor:pointer; }
+  button.ghost { background:#e8eef8; color:var(--pri); }
+  button.danger { background:#fbeaea; color:var(--warn); }
+  button:disabled { opacity:.5; }
+  input { font:inherit; width:100%; padding:12px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  label { display:block; font-size:14px; color:var(--sub); margin:14px 0 6px; }
+  .hide { display:none !important; }
+
+  .panel { max-width:400px; margin:0 auto; padding:calc(40px + env(safe-area-inset-top)) 22px 30px; }
+  .panel .logo { width:84px; height:84px; border-radius:20px; display:block; margin:0 auto 14px; box-shadow:0 8px 24px rgba(10,22,48,.25); }
+  .panel h1 { font-size:21px; margin:0 0 6px; text-align:center; }
+  .panel p { color:var(--sub); font-size:14px; line-height:1.55; margin:6px 0; }
+  .panel button { width:100%; margin-top:12px; }
+  .msg { color:var(--warn); min-height:22px; margin-top:10px; font-size:14px; line-height:1.5; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#c9ced8; margin-right:6px; vertical-align:middle; }
+  .dot.wait { background:#f0b429; animation:blink 1s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  .steps { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:16px; font-size:14px; line-height:1.7; color:#3a4556; }
+
+  header { position:sticky; top:0; z-index:5; background:var(--head); color:#fff; padding:12px 14px 10px; padding-top:calc(12px + env(safe-area-inset-top)); }
+  .hrow { display:flex; align-items:center; gap:8px; }
+  .hrow img { width:26px; height:26px; border-radius:7px; }
+  .hrow h1 { font-size:17px; margin:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .hrow .menu { background:transparent; padding:6px 10px; font-size:20px; }
+  #roots { display:flex; gap:6px; overflow-x:auto; margin-top:10px; padding-bottom:2px; }
+  #roots button { flex:none; padding:7px 12px; border-radius:16px; background:rgba(255,255,255,.15); font-size:14px; }
+  #roots button.on { background:#fff; color:var(--head); font-weight:600; }
+  .search { display:flex; gap:6px; margin-top:10px; }
+  .search input { padding:10px 12px; border:0; }
+  .search button { flex:none; padding:10px 14px; }
+
+  #crumb { padding:10px 14px; font-size:14px; color:var(--sub); display:flex; flex-wrap:wrap; gap:2px 4px; }
+  #crumb a { color:var(--pri); text-decoration:none; }
+  #info { padding:0 14px 6px; font-size:13px; color:var(--sub); }
+
+  #list { list-style:none; margin:0; padding:0 0 120px; }
+  #list li { display:flex; align-items:center; gap:10px; background:var(--card); border-bottom:1px solid var(--line); padding:11px 14px; min-height:58px; }
+  #list li .ic { font-size:22px; width:26px; text-align:center; flex:none; }
+  #list li .tx { flex:1; min-width:0; }
+  #list li .nm { word-break:break-all; line-height:1.3; }
+  #list li .mt { font-size:12px; color:var(--sub); margin-top:3px; word-break:break-all; }
+  #list li input[type=checkbox] { width:22px; height:22px; flex:none; }
+  #list li.sel { background:#eaf2ff; }
+  .empty { padding:40px 14px; text-align:center; color:var(--sub); }
+
+  #selbar { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:1px solid var(--line); padding:10px 12px; padding-bottom:calc(10px + env(safe-area-inset-bottom)); display:flex; gap:8px; align-items:center; z-index:6; box-shadow:0 -4px 14px rgba(0,0,0,.06); }
+  #selbar span { flex:1; font-size:14px; }
+
+  .sheetbg { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:10; display:flex; align-items:flex-end; }
+  .sheet { background:#fff; width:100%; border-radius:16px 16px 0 0; padding:18px 16px; padding-bottom:calc(18px + env(safe-area-inset-bottom)); max-height:85vh; overflow:auto; }
+  .sheet h2 { font-size:16px; margin:0 0 4px; word-break:break-all; }
+  .sheet .mt { font-size:13px; color:var(--sub); margin-bottom:14px; line-height:1.5; }
+  .sheet button { width:100%; margin-top:8px; text-align:left; }
+  .sheet .note { font-size:13px; color:var(--sub); margin-top:12px; line-height:1.5; }
+  .prog { height:6px; background:#e8eef8; border-radius:3px; overflow:hidden; margin:10px 0; }
+  .prog div { height:100%; width:0; background:var(--pri); transition:width .2s; }
+  #toast { position:fixed; left:50%; bottom:90px; transform:translateX(-50%); background:#222; color:#fff; padding:10px 16px; border-radius:20px; font-size:14px; z-index:20; max-width:90vw; text-align:center; }
+  #ver { text-align:center; font-size:11px; color:#a0a8b6; padding:10px; }
+</style>
+</head>
+<body>
+
+<!-- first run: where is the PC? -->
+<div id="setup" class="panel hide">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>회사 PC 연결 설정</h1>
+  <p>처음 한 번만 입력하면 됩니다. 이 정보는 이 휴대폰에만 저장됩니다.</p>
+  <label for="pcUrl">PC 주소 (Tailscale https 주소)</label>
+  <input id="pcUrl" type="url" placeholder="https://desktop-xxxx.xxxx.ts.net" autocapitalize="off" autocomplete="off">
+  <label for="wakeUrl">PC 켜기 주소 (선택: ipTIME 원격관리 주소)</label>
+  <input id="wakeUrl" type="url" placeholder="http://우리회사.iptime.org:18080" autocapitalize="off" autocomplete="off">
+  <button id="setupSave">저장하고 연결</button>
+  <div class="msg" id="setupMsg"></div>
+</div>
+
+<!-- PC not reachable -->
+<div id="offline" class="panel hide">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>PC에 연결할 수 없습니다</h1>
+  <p style="text-align:center"><span class="dot wait"></span><span id="retryText">자동으로 다시 연결하는 중…</span></p>
+  <button id="wakeBtn">⚡ PC 켜기 (ipTIME)</button>
+  <button class="ghost" id="retryBtn">지금 다시 시도</button>
+  <button class="ghost" id="toSetup">PC 주소 바꾸기</button>
+  <div class="steps">
+    확인할 것<br>
+    ① 휴대폰 <b>Tailscale</b> 앱이 켜져 있나요?<br>
+    ② PC가 꺼져 있다면 위 <b>PC 켜기</b> 또는 ipTIME 앱으로 켠 뒤 1~2분 기다리세요. 켜지면 자동으로 연결됩니다.
+  </div>
+</div>
+
+<div id="login" class="panel hide">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1 id="loginTitle">회사 PC 자료</h1>
+  <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" style="margin-top:14px">
+  <button id="loginBtn">로그인</button>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<div id="app" class="hide">
+  <header>
+    <div class="hrow"><img src="icons/icon-192.png" alt=""><h1 id="title">회사 PC</h1><button class="menu" id="menuBtn" aria-label="메뉴">⋯</button></div>
+    <div id="roots"></div>
+    <form class="search" id="searchForm">
+      <input id="q" type="search" placeholder="현재 폴더 아래에서 파일명 검색" enterkeyhint="search">
+      <button type="submit">검색</button>
+    </form>
+  </header>
+  <div id="crumb"></div>
+  <div id="info"></div>
+  <ul id="list"></ul>
+  <div id="selbar" class="hide">
+    <span id="selCount"></span>
+    <button class="ghost" id="selClear">해제</button>
+    <button class="ghost" id="selZip">ZIP</button>
+    <button id="selShare">보내기</button>
+  </div>
+</div>
+
+<div id="sheetbg" class="sheetbg hide"><div class="sheet" id="sheet"></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+const APP_VERSION = '20261218-163627';
+const $ = s => document.querySelector(s);
+const ERR = {
+  badpassword:'비밀번호가 틀렸습니다.', locked:'로그인 실패가 많아 10분간 잠겼습니다.',
+  notfound:'파일이나 폴더를 찾을 수 없습니다.', denied:'접근할 수 없는 위치입니다.',
+  badroot:'잘못된 위치입니다.', noquery:'검색어를 입력하세요.', server:'PC에서 오류가 났습니다.',
+  forbidden:'허용되지 않은 접속입니다.'
+};
+
+// The screen is either served by the PC itself (same origin) or by GitHub Pages (PC address saved on the phone).
+const SAME_ORIGIN = /\.ts\.net$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) && !localStorage.getItem('forceRemote');
+const store = {
+  get base(){ return SAME_ORIGIN ? '' : (localStorage.getItem('pcBase') || ''); },
+  set base(v){ localStorage.setItem('pcBase', v); },
+  get wake(){ return localStorage.getItem('wakeUrl') || ''; },
+  set wake(v){ localStorage.setItem('wakeUrl', v); },
+  get token(){ return localStorage.getItem('pcToken') || ''; },
+  set token(v){ if(v) localStorage.setItem('pcToken', v); else localStorage.removeItem('pcToken'); }
+};
+
+let roots = [], cur = { r:0, p:'', q:'' }, items = [], sel = new Map(), retryTimer = null;
+
+function show(id){ ['setup','offline','login','app'].forEach(x=> $('#'+x).classList.toggle('hide', x!==id)); }
+function toast(msg, ms=2600){ const t=$('#toast'); t.textContent=msg; t.classList.remove('hide'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.add('hide'), ms); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtSize(n){ if(n==null) return ''; if(n<1024) return n+' B'; if(n<1048576) return (n/1024).toFixed(0)+' KB'; if(n<1073741824) return (n/1048576).toFixed(1)+' MB'; return (n/1073741824).toFixed(2)+' GB'; }
+function icon(it){
+  if(it.dir) return '📁';
+  const e=(it.name.split('.').pop()||'').toLowerCase();
+  if(['xls','xlsx','xlsm','csv'].includes(e)) return '📊';
+  if(['doc','docx','hwp','hwpx','txt'].includes(e)) return '📝';
+  if(e==='pdf') return '📕';
+  if(['dwg','dxf'].includes(e)) return '📐';
+  if(['jpg','jpeg','png','gif','bmp','heic'].includes(e)) return '🖼️';
+  if(['zip','7z','rar'].includes(e)) return '🗜️';
+  if(['ppt','pptx'].includes(e)) return '📽️';
+  return '📄';
+}
+function tq(){ return '&t=' + encodeURIComponent(store.token); }
+function fileUrl(rel, dl){ return `${store.base}/api/file?root=${cur.r}&path=${encodeURIComponent(rel)}${dl?'&dl=1':''}${tq()}`; }
+function zipUrl(rels){ return `${store.base}/api/zip?root=${cur.r}&` + rels.map(k=>'p='+encodeURIComponent(k)).join('&') + tq(); }
+
+async function api(url, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({ 'Authorization': 'Bearer ' + store.token }, opts.headers || {});
+  let r;
+  try { r = await fetch(store.base + url, opts); }
+  catch(e){ goOffline(); throw new Error('offline'); }
+  let j = {}; try { j = await r.json(); } catch(e) {}
+  if(r.status===401 && j.error==='auth'){ store.token=''; showLogin(); throw new Error('auth'); }
+  if(!r.ok) throw new Error(ERR[j.error] || ('오류 '+r.status));
+  return j;
+}
+
+async function ping(){
+  const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 7000);
+  try { const r = await fetch(store.base + '/api/ping', { signal: ctl.signal, cache:'no-store' }); if(!r.ok) return null; return await r.json(); }
+  catch(e){ return null; } finally { clearTimeout(t); }
+}
+
+// ---------- startup ----------
+async function start(){
+  clearTimeout(retryTimer);
+  if(!SAME_ORIGIN && !store.base){ openSetup(); return; }
+  const p = await ping();
+  if(!p){ goOffline(); return; }
+  $('#loginTitle').textContent = '🖥️ ' + p.host;
+  if(!store.token){ showLogin(); return; }
+  try{
+    const j = await api('/api/roots');
+    roots = j.roots;
+    $('#title').textContent = j.host;
+    show('app');
+    load();
+  } catch(e){ /* auth / offline already handled */ }
+}
+
+function openSetup(){
+  $('#pcUrl').value = localStorage.getItem('pcBase') || '';
+  $('#wakeUrl').value = store.wake;
+  $('#setupMsg').textContent = '';
+  show('setup');
+}
+$('#setupSave').onclick = async ()=>{
+  let u = $('#pcUrl').value.trim().replace(/\/+$/,'');
+  if(u && !/^https?:\/\//.test(u)) u = 'https://' + u;
+  if(!/^https:\/\/.+/.test(u)){ $('#setupMsg').textContent = 'https:// 로 시작하는 Tailscale 주소를 넣어 주세요.'; return; }
+  let w = $('#wakeUrl').value.trim();
+  if(w && !/^https?:\/\//.test(w)) w = 'http://' + w;
+  store.base = u; store.wake = w; store.token = '';
+  $('#setupMsg').textContent = '연결 확인 중…';
+  start();
+};
+
+function goOffline(){
+  show('offline');
+  $('#wakeBtn').classList.toggle('hide', !store.wake);
+  $('#toSetup').classList.toggle('hide', SAME_ORIGIN);
+  let n = 10;
+  const tick = ()=>{ $('#retryText').textContent = `자동으로 다시 연결합니다 (${n}초)`; if(n--<=0){ start(); return; } retryTimer = setTimeout(tick, 1000); };
+  clearTimeout(retryTimer); tick();
+}
+$('#retryBtn').onclick = ()=>{ $('#retryText').textContent='연결 중…'; start(); };
+$('#toSetup').onclick = ()=>{ clearTimeout(retryTimer); openSetup(); };
+$('#wakeBtn').onclick = ()=>{ if(store.wake) window.open(store.wake, '_blank'); };
+
+// ---------- login ----------
+function showLogin(){ clearTimeout(retryTimer); show('login'); setTimeout(()=>$('#pw').focus(), 50); }
+async function doLogin(){
+  $('#loginMsg').textContent=''; $('#loginBtn').disabled=true;
+  try{
+    const r = await fetch(store.base + '/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#pw').value})});
+    const j = await r.json().catch(()=>({}));
+    if(!r.ok){ $('#loginMsg').textContent = ERR[j.error] || ('오류 '+r.status); return; }
+    store.token = j.token; $('#pw').value=''; start();
+  } catch(e){ goOffline(); }
+  finally{ $('#loginBtn').disabled=false; }
+}
+$('#loginBtn').onclick = doLogin;
+$('#pw').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
+
+// ---------- navigation (hash = r, p, q) ----------
+function go(r, p, q){ const h = new URLSearchParams({ r:String(r), p:p||'' }); if(q) h.set('q', q); location.hash = h.toString(); }
+function readHash(){ const h = new URLSearchParams(location.hash.slice(1)); return { r: parseInt(h.get('r')||'0',10)||0, p: h.get('p')||'', q: h.get('q')||'' }; }
+window.addEventListener('hashchange', ()=>{ if(!$('#app').classList.contains('hide')) load(); });
+
+function renderRoots(){
+  $('#roots').innerHTML = roots.map(r=>`<button class="${r.id===cur.r?'on':''}" data-id="${r.id}">${esc(r.name)}</button>`).join('');
+  $('#roots').querySelectorAll('button').forEach(b=> b.onclick = ()=> go(+b.dataset.id, ''));
+}
+function renderCrumb(){
+  const parts = cur.p ? cur.p.split('/') : [];
+  let html = `<a href="#${new URLSearchParams({r:cur.r,p:''})}">${esc(roots[cur.r]?roots[cur.r].name:'')}</a>`;
+  let acc = '';
+  parts.forEach(x=>{ acc = acc ? acc+'/'+x : x; html += ` › <a href="#${new URLSearchParams({r:cur.r,p:acc})}">${esc(x)}</a>`; });
+  if(cur.q) html += ` › <b>“${esc(cur.q)}” 검색</b>`;
+  $('#crumb').innerHTML = html;
+}
+
+async function load(){
+  cur = readHash();
+  if(!roots[cur.r]) cur.r = 0;
+  sel.clear(); updateSel();
+  $('#q').value = cur.q;
+  renderRoots(); renderCrumb();
+  $('#list').innerHTML = ''; $('#info').textContent = cur.q ? '검색 중… (폴더가 크면 시간이 걸립니다)' : '불러오는 중…';
+  try{
+    let j;
+    if(cur.q){ j = await api(`/api/search?root=${cur.r}&path=${encodeURIComponent(cur.p)}&q=${encodeURIComponent(cur.q)}`); }
+    else { j = await api(`/api/list?root=${cur.r}&path=${encodeURIComponent(cur.p)}`); }
+    items = j.items || [];
+    $('#info').textContent = cur.q ? `${items.length}개 찾음${j.truncated?' (일부만 표시 — 검색어를 더 구체적으로)':''}` : `${items.length}개 항목`;
+    renderList();
+  } catch(e){ if(e.message!=='auth' && e.message!=='offline') $('#info').textContent = e.message; }
+  window.scrollTo(0,0);
+}
+
+function renderList(){
+  if(!items.length){ $('#list').innerHTML = '<div class="empty">비어 있음</div>'; return; }
+  $('#list').innerHTML = items.map((it,i)=>{
+    const where = cur.q ? (it.rel.includes('/') ? it.rel.slice(0, it.rel.lastIndexOf('/')) : '(현재 폴더)') : '';
+    const meta = [it.dir?'':fmtSize(it.size), it.time, where].filter(Boolean).join(' · ');
+    return `<li data-i="${i}">${it.dir?'<span style="width:22px"></span>':`<input type="checkbox" data-i="${i}">`}
+      <span class="ic">${icon(it)}</span><div class="tx"><div class="nm">${esc(it.name)}</div><div class="mt">${esc(meta)}</div></div></li>`;
+  }).join('') + `<div id="ver">v ${esc(APP_VERSION)}</div>`;
+  $('#list').querySelectorAll('li').forEach(li=>{
+    li.onclick = e=>{
+      const it = items[+li.dataset.i];
+      if(e.target.type==='checkbox'){ toggleSel(it, e.target.checked, li); return; }
+      if(it.dir) go(cur.r, it.rel); else openSheet(it);
+    };
+  });
+}
+
+// ---------- selection ----------
+function toggleSel(it, on, li){ if(on) sel.set(it.rel, it); else sel.delete(it.rel); li.classList.toggle('sel', on); updateSel(); }
+function updateSel(){
+  const n = sel.size;
+  $('#selbar').classList.toggle('hide', n===0);
+  let total=0; sel.forEach(it=> total += it.size||0);
+  $('#selCount').textContent = `${n}개 선택 · ${fmtSize(total)}`;
+}
+$('#selClear').onclick = ()=>{ sel.clear(); $('#list').querySelectorAll('input[type=checkbox]').forEach(c=>c.checked=false); $('#list').querySelectorAll('li.sel').forEach(l=>l.classList.remove('sel')); updateSel(); };
+$('#selZip').onclick = ()=>{ triggerDownload(zipUrl([...sel.keys()])); toast('ZIP으로 묶는 중… 다운로드가 곧 시작됩니다'); };
+$('#selShare').onclick = ()=> prepareShare([...sel.values()]);
+
+function triggerDownload(url){ const a=document.createElement('a'); a.href=url; a.download=''; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+
+// ---------- sheets ----------
+function closeSheet(){ $('#sheetbg').classList.add('hide'); }
+$('#sheetbg').onclick = e=>{ if(e.target.id==='sheetbg') closeSheet(); };
+function openSheet(it){
+  $('#sheet').innerHTML = `<h2>${icon(it)} ${esc(it.name)}</h2><div class="mt">${fmtSize(it.size)} · ${esc(it.time)}</div>
+    <button id="shShare">✉️ 메일로 보내기 (공유)</button>
+    <button class="ghost" id="shDl">⬇️ 휴대폰에 다운로드</button>
+    <button class="ghost" id="shOpen">👁️ 바로 열어보기</button>
+    <button class="ghost" id="shClose">닫기</button>`;
+  $('#sheetbg').classList.remove('hide');
+  $('#shShare').onclick = ()=> prepareShare([it]);
+  $('#shDl').onclick = ()=>{ triggerDownload(fileUrl(it.rel,true)); closeSheet(); toast('다운로드를 시작했습니다'); };
+  $('#shOpen').onclick = ()=>{ window.open(fileUrl(it.rel,false), '_blank'); closeSheet(); };
+  $('#shClose').onclick = closeSheet;
+}
+
+async function prepareShare(list){
+  const total = list.reduce((s,it)=> s+(it.size||0), 0);
+  if(total > 100*1048576 && !confirm(`합계 ${fmtSize(total)}입니다. 메일 첨부로는 클 수 있습니다. 계속할까요?`)) return;
+  $('#sheet').innerHTML = `<h2>보낼 파일 준비 중</h2><div class="mt" id="pmsg">PC에서 받아오는 중…</div><div class="prog"><div id="pbar"></div></div>`;
+  $('#sheetbg').classList.remove('hide');
+  const files = []; let done = 0;
+  try{
+    for(const it of list){
+      $('#pmsg').textContent = `${files.length+1}/${list.length}  ${it.name}`;
+      const r = await fetch(`${store.base}/api/file?root=${cur.r}&path=${encodeURIComponent(it.rel)}&dl=1`, { headers:{ 'Authorization':'Bearer '+store.token } });
+      if(!r.ok) throw new Error(`${it.name}: 받기 실패 (${r.status})`);
+      const b = await r.blob();
+      files.push(new File([b], it.name, { type: b.type || 'application/octet-stream' }));
+      done += it.size||0; $('#pbar').style.width = (total? Math.round(done/total*100):100)+'%';
+    }
+  } catch(e){
+    $('#sheet').innerHTML = `<h2>준비 실패</h2><div class="mt">${esc(e.message)}</div><button class="ghost" id="shClose">닫기</button>`;
+    $('#shClose').onclick = closeSheet; return;
+  }
+  const canShare = !!(navigator.canShare && navigator.canShare({ files }));
+  if(canShare){
+    $('#sheet').innerHTML = `<h2>✅ ${files.length}개 준비 완료 (${fmtSize(total)})</h2>
+      <div class="mt">아래 버튼을 누르고 네이버 메일·Gmail 등 메일 앱을 고르면 첨부된 상태로 열립니다.</div>
+      <button id="doShare">✉️ 공유 / 메일로 보내기</button>
+      <button class="ghost" id="shClose">닫기</button>`;
+    $('#doShare').onclick = async ()=>{ try{ await navigator.share({ files, title: files.map(f=>f.name).join(', ') }); closeSheet(); } catch(e){ if(e.name!=='AbortError') toast('공유 실패: '+e.message); } };
+  } else {
+    const https = location.protocol==='https:';
+    $('#sheet').innerHTML = `<h2>${https?'이 파일 형식은 바로 공유가 안 됩니다':'지금 접속 주소로는 바로 공유가 안 됩니다'}</h2>
+      <div class="mt">${https?'휴대폰 브라우저가 이 형식(엑셀·도면 등)의 직접 공유를 막고 있습니다. ':''}다운로드한 다음 메일 앱에서 첨부하세요.</div>
+      ${list.length>1?'<button id="dlZip">⬇️ ZIP 한 개로 다운로드</button>':''}
+      <button ${list.length>1?'class="ghost"':''} id="dlAll">⬇️ ${list.length>1?'각각':'휴대폰에'} 다운로드</button>
+      <button class="ghost" id="shClose">닫기</button>
+      <div class="note">메일 앱 → 쓰기 → 첨부 → 파일(다운로드 폴더)에서 고르면 됩니다.</div>`;
+    if($('#dlZip')) $('#dlZip').onclick = ()=>{ triggerDownload(zipUrl(list.map(it=>it.rel))); closeSheet(); toast('ZIP 다운로드를 시작했습니다'); };
+    $('#dlAll').onclick = ()=>{ files.forEach(f=>{ const u=URL.createObjectURL(f); const a=document.createElement('a'); a.href=u; a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 60000); }); closeSheet(); toast('다운로드했습니다'); };
+  }
+  $('#shClose').onclick = closeSheet;
+}
+
+// ---------- search & menu ----------
+$('#searchForm').onsubmit = e=>{ e.preventDefault(); const q=$('#q').value.trim(); go(cur.r, cur.p, q); };
+$('#menuBtn').onclick = ()=>{
+  $('#sheet').innerHTML = `<h2>메뉴</h2><div class="mt">PC를 끄기 전에 열려 있는 작업이 없는지 확인하세요.</div>
+    <button class="ghost" id="mSleep">🌙 절전 (다시 켜기 가장 확실)</button>
+    <button class="danger" id="mOff">🔴 시스템 종료 (10초 후)</button>
+    ${SAME_ORIGIN?'':'<button class="ghost" id="mSetup">⚙️ PC 주소·켜기 주소 설정</button>'}
+    <button class="ghost" id="mOut">로그아웃</button>
+    <button class="ghost" id="shClose">닫기</button>
+    <div class="note">원격으로 다시 켤 때는 ipTIME(WOL)을 쓰세요. 절전 상태가 완전 종료보다 잘 깨어납니다.<br>앱 버전 ${esc(APP_VERSION)}</div>`;
+  $('#sheetbg').classList.remove('hide');
+  const power = async a=>{ if(!confirm(a==='sleep'?'PC를 절전 상태로 둘까요?':'PC를 종료할까요? 저장 안 된 작업은 사라집니다.')) return;
+    try{ await api('/api/power',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a})}); closeSheet(); toast(a==='sleep'?'절전으로 들어갑니다':'10초 후 종료됩니다', 5000); } catch(e){ toast(e.message); } };
+  $('#mSleep').onclick = ()=> power('sleep');
+  $('#mOff').onclick = ()=> power('shutdown');
+  if($('#mSetup')) $('#mSetup').onclick = ()=>{ closeSheet(); openSetup(); };
+  $('#mOut').onclick = async ()=>{ try{ await api('/api/logout',{method:'POST'}); }catch(e){} store.token=''; closeSheet(); showLogin(); };
+  $('#shClose').onclick = closeSheet;
+};
+
+// ---------- live update: reload when a newer version is published ----------
+async function checkUpdate(){
+  try{
+    const r = await fetch('version.json?' + Date.now(), { cache:'no-store' });
+    if(!r.ok) return;
+    const j = await r.json();
+    if(j.v && j.v !== APP_VERSION && APP_VERSION !== 'dev'){ toast('새 버전으로 업데이트합니다'); setTimeout(()=>location.reload(), 900); }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ checkUpdate(); if(!$('#offline').classList.contains('hide')) start(); } });
+setInterval(checkUpdate, 60000);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+start();
+checkUpdate();
+</script>
+</body>
+</html>
